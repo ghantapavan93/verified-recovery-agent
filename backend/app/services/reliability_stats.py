@@ -12,8 +12,9 @@ reliability engineer's own math, importing the discipline (after finance → eco
      the per-cycle reliability lower confidence bound is ``R_LCB = (1−C)^(1/n)`` (the Clopper–Pearson
      zero-failure case), and the confidence that the per-cycle relapse probability ``p`` is at most a
      target ``p0`` is ``1 − (1−p0)^n``. Inverting gives the *minimum* stable cycles to demonstrate
-     ``p ≤ p0`` at confidence C: ``n ≥ ln(1−C) / ln(1−p0)``. This **grades the contract window** and the
-     current run with a real number instead of a guess.
+     ``p ≤ p0`` at confidence C: ``n ≥ ln(1−C) / ln(1−p0)``. This states the confidence the current run
+     and the contract window actually give. The window length itself is a fixed policy requirement the
+     evaluator enforces, not a statistical target, so it is described, not graded.
 
   2. **Sequential decision — Wald's SPRT.** The success-run test is one-sided (it only *accepts*). The
      full **Sequential Probability Ratio Test** (Wald, 1947) is two-sided: cycle by cycle it accumulates
@@ -32,7 +33,7 @@ reliability engineer's own math, importing the discipline (after finance → eco
      of a false recovery — why verifying the *whole* window, not just "work completed," is necessary.
 
 ADVISORY ONLY. Nothing here decides or changes closure. The deterministic evaluator still owns the
-verdict; this annotates that verdict with a confidence figure and grades the window. Target reliability
+verdict; this annotates that verdict with a confidence figure and says what the policy window gives. Target reliability
 parameters are configurable PROTOTYPE_ASSUMPTIONs, not host-MES data.
 
 References: A. Wald, *Sequential Analysis* (1947) — SPRT; reliability-demonstration ("success-run"/
@@ -161,7 +162,7 @@ class ReliabilityAssessment:
     confidence_at_window: float = 0.0           # …if the full window completes fault-free
     demonstrated_relapse_ceiling: float = 1.0   # per-cycle relapse upper bound at the current run, conf C
     cycles_for_target: int = 0                  # cycles needed to hit the target confidence
-    window_grade: str = ""                      # how strong the contract's window is, in words
+    window_grade: str = ""                      # the policy window and the confidence it gives, in words
     sprt: dict = field(default_factory=dict)    # Wald sequential test: accept / reject / continue
     sprt_summary: str = ""
     hazard: dict = field(default_factory=dict)
@@ -169,7 +170,8 @@ class ReliabilityAssessment:
     headline: str = ""
     recommendation: str = ""
     advisory: str = ("Advisory only — the deterministic evaluator decides closure. This grades the "
-                     "verification window and the current run statistically; it never changes the verdict.")
+                     "current run statistically and states the confidence the policy window gives; "
+                     "it never changes the verdict.")
 
 
 def _relapse_history(session: Session, incident: Incident) -> tuple[list[int], bool]:
@@ -284,14 +286,12 @@ def assess(session: Session, incident: Incident) -> dict:
     relapse_ceiling = round(1.0 - reliability_lower_bound(stable, conf), 4) if stable > 0 else 1.0
     need = cycles_required(conf, p0)
 
-    # Grade the contract window in plain words.
+    # Describe the contract window for what it is. Its length is a deterministic policy requirement that
+    # the evaluator enforces; it was not chosen to reach a confidence target, so it is not graded as if
+    # it were. State the confidence a fault-free run of that length actually gives.
     cw = confidence_at_window
-    if cw >= 0.90:
-        window_grade = f"strong ({round(cw*100)}% confidence relapse ≤ {round(p0*100)}%/cycle)"
-    elif cw >= 0.75:
-        window_grade = f"adequate ({round(cw*100)}% confidence relapse ≤ {round(p0*100)}%/cycle)"
-    else:
-        window_grade = f"weak ({round(cw*100)}% confidence relapse ≤ {round(p0*100)}%/cycle)"
+    window_grade = (f"policy requirement: {required} stable cycles (a fault-free run that long gives "
+                    f"{round(cw*100)}% confidence relapse ≤ {round(p0*100)}%/cycle)")
 
     hazard = _hazard_read(session, incident, required)
 
@@ -323,15 +323,16 @@ def assess(session: Session, incident: Incident) -> dict:
                         f"{round(conf*100)}% confidence needs {need} cycles — recovery is not yet proven.")
 
     headline = (f"{stable}/{need} stable cycles for {round(conf*100)}% confidence · "
-                f"window grade: {window_grade.split(' (')[0]} · hazard: {hazard['pattern'].replace('_', ' ')}")
+                f"closure window: {required} cycles (policy) · hazard: {hazard['pattern'].replace('_', ' ')}")
 
+    recommendation = (f"The {required}-cycle closure window is a deterministic policy requirement, not a "
+                      f"statistical target. A fault-free run of {required} cycles gives "
+                      f"{round(cw*100)}% confidence that relapse is ≤ {round(p0*100)}%/cycle")
     if required >= need:
-        recommendation = (f"The {required}-cycle window meets the target ({need} cycles needed for "
-                          f"{round(conf*100)}% confidence at ≤{round(p0*100)}%/cycle).")
+        recommendation += f", which meets {round(conf*100)}% confidence ({need} cycles needed)."
     else:
-        recommendation = (f"To demonstrate ≤{round(p0*100)}%/cycle at {round(conf*100)}% confidence, set "
-                          f"required_stable_cycles ≥ {need} (currently {required}). The shorter window "
-                          "still catches a gross false recovery but leaves residual risk — advisory.")
+        recommendation += (f"; {round(conf*100)}% confidence would need {need} cycles. The evaluator "
+                           "closes on the policy window, not on this figure. Advisory.")
 
     a = ReliabilityAssessment(
         available=True, incident_id=incident.id, stable_cycles=stable, observed_cycles=observed,

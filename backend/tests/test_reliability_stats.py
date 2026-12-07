@@ -69,9 +69,12 @@ def test_assess_is_not_yet_proven_midwindow_and_grades_the_window(session):
     # With the default target (≤5%/cycle at 95%), 59 cycles are required → not yet proven at 14.
     assert a["cycles_for_target"] == 59
     assert "not yet proven" in a["verdict_confidence"]
-    # The 30-cycle contract window grades "adequate" (~78.5% confidence relapse ≤5%/cycle).
-    assert a["window_grade"].startswith("adequate")
-    # Since 30 < 59, it advises a longer window for the stricter target.
+    # The 30-cycle window is a deterministic policy requirement, not a statistical grade (an outside
+    # review found it described as "adequate"). The text states the confidence it actually gives (~79%).
+    assert a["window_grade"].startswith("policy requirement")
+    assert "adequate" not in a["window_grade"] and "79%" in a["window_grade"]
+    assert "policy requirement" in a["recommendation"] and "79%" in a["recommendation"]
+    # Since 30 < 59, it says what the stricter target would need.
     assert "59" in a["recommendation"]
 
     # SAFETY: a pure read — it never advances state or touches the verdict.
