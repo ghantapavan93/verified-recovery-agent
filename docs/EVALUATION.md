@@ -305,7 +305,7 @@ and `test_upload_machine_scope.py`.
 | 13 | Model failure preserves workflow state | `test_safety.py::test_model_failure_preserves_state` |
 | 14 | Deterministic provider completes the demo | `test_safety.py::test_audit_completeness…` (runs `run_scenario`) + `cli demo` |
 | 15 | No machine-control route or tool exists | `test_safety.py::test_no_machine_control_exists` |
-| 16 | Every write passes the Agent Action Gateway | `test_safety.py::test_audit_completeness…` (proposals + tool-executions present) |
+| 16 | Gateway-covered writes (contract drafting, evidence, approvals, waivers, reopening, closure, knowledge candidates, `/api/tools/*`) leave proposal and tool-execution records; other writes skip the gateway (see `KNOWN_LIMITATIONS.md`) | `test_safety.py::test_audit_completeness…` (proposals + tool-executions present) |
 | 17 | Every transition creates an audit record | `test_safety.py::test_audit_completeness…` (prev/new state on every STATE_TRANSITION) |
 | 18 | Cross-plant / cross-tenant evidence blocked | `test_safety.py::test_cross_plant_denied` + `test_rag.py::test_cross_tenant_or_scope_isolation` |
 | 19 | Recovery cannot close from completion alone | `test_workflow.py::test_recovery_not_closed_by_completion_alone` |

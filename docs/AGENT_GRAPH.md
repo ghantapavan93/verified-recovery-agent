@@ -9,7 +9,9 @@ proposal. The agent lives in `backend/app/agent/` and is wired into the workflow
 
 > **The agent proposes; it never decides or acts on its own.** The deterministic recovery evaluator
 > (`app/services/evaluator.py`) judges recovery, and the Agent Action Gateway (`app/gateway/`)
-> authorises every side effect. The graph cannot grant a permission, mutate workflow state directly,
+> authorises the agent's proposals (contract drafts, knowledge candidates, tool calls). Some other
+> writes, such as alert triage and cycle recording, are role-checked in their routes instead; see
+> `docs/KNOWN_LIMITATIONS.md`. The graph cannot grant a permission, mutate workflow state directly,
 > or close an incident.
 
 ## Nodes
