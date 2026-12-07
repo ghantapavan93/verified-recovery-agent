@@ -27,6 +27,9 @@ def _guard() -> None:
 def reset() -> dict:
     _guard()
     drop_all()
+    # Postgres connections cache prepared statements against the old tables; a pooled connection
+    # reused after the schema is recreated fails with "cached plan must not change result type".
+    engine.dispose()
     init_db()
     with Session(engine) as s:
         seed_all(s)
