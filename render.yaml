@@ -11,7 +11,7 @@ services:
     plan: free
     region: virginia          # co-locate with Neon's default AWS US East 1 (N. Virginia) → low DB latency
     # Installs the app + the psycopg3 Postgres driver (the [postgres] extra in pyproject.toml).
-    buildCommand: pip install -e ".[postgres]"
+    buildCommand: pip install -c requirements.lock -e ".[postgres]"
     # Render injects $PORT; the app creates tables + seeds the synthetic scenario on first boot (lifespan).
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
