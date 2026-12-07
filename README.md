@@ -5,9 +5,9 @@
 A maintenance work order marked complete does not prove a production line has recovered; this agent
 decides, from evidence, whether it has.
 
-[![Demo: one incident from upstream alert to verified recovery, about one minute](docs/media/demo-thumbnail.png)](https://github.com/ghantapavan93/verified-recovery-agent/releases/download/demo-v1/vra-demo.mp4)
+[![Demo: one incident from upstream alert to verified recovery, about one minute](docs/media/demo-thumbnail.png)](https://pavankalyan-eta.vercel.app/demos/vra-demo.mp4)
 
-[Watch the demo (MP4, 74 s)](https://github.com/ghantapavan93/verified-recovery-agent/releases/download/demo-v1/vra-demo.mp4).
+[Watch the demo in the browser (74 s)](https://pavankalyan-eta.vercel.app/demos/vra-demo.mp4), or [download the MP4](https://github.com/ghantapavan93/verified-recovery-agent/releases/download/demo-v1/vra-demo.mp4) from the release.
 It is recorded from the running app with synthetic data. What each scene shows, and the code behind it,
 is in [`docs/DEMO.md`](docs/DEMO.md).
 

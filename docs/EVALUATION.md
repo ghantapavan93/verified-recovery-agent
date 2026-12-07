@@ -157,6 +157,11 @@ diagnosis fell back and the trace said so: `deterministic (hosted fallback: mode
 This shows the failure path works; it says nothing about diagnosis quality with a model. A thinking model
 needs a larger `max_tokens` or thinking disabled.
 
+A second run on 2026-12-07 used `qwen2.5:3b-instruct` (3.1B, Q4_K_M) on the same laptop and the synthetic
+seed scenario. The reply validated and every Diagnosis field came from the model. The call took 7.5 s, and
+Ollama reported 577 input and 297 output tokens. The recorded trace is in `docs/evidence/`. One call on a
+3B model shows the trace records a real call; it says nothing about diagnosis quality.
+
 ## Closure eval (scripted variants)
 
 `python -m app.cli eval` runs the real recovery service across 42 scripted variants of the seeded

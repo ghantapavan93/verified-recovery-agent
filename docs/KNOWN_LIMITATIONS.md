@@ -11,8 +11,14 @@ Stated plainly. This is a prototype optimised for **depth of one workflow**, not
   fills the diagnosis and the contract from fixed templates and reports a fixed 0.7 diagnostic
   confidence; the same inputs always give the same draft. The hosted provider only enriches narrative
   text or proposes schema-validated advice. It was exercised
-  once against a local Ollama endpoint (see `EVALUATION.md`); there is no evaluation of model quality.
+  twice against a local Ollama endpoint (see `EVALUATION.md`); there is no evaluation of model quality.
   When a model call fails, the fallback is labelled in the trace (`deterministic (hosted fallback: ...)`).
+- **Model-call records are per call, not aggregated.** Each hosted call stores a record in its trace step:
+  model id (returned or configured, labelled), prompt hash, duration, token usage only as the endpoint
+  reports it, validation outcome, model-sourced fields and fallback reason. There is no dashboard, no cost
+  roll-up and no alerting on fallback rates. The trace's `model_version` still names the provider class; the
+  model id is in `outputs.model_call`. The final action disposition lives in the gateway `AuditEvent` log under
+  the same correlation id, not in the call record. The shift-handoff summary call is not attached to any trace.
 - **Scenario-coupled workflow.** The generic workflow service still names the seeded technicians and the
   contingency part (`recovery_service.py`). A second scenario would need these resolved from the
   contract or a CMMS port.
@@ -177,7 +183,10 @@ Stated plainly. This is a prototype optimised for **depth of one workflow**, not
   when that ID is free. When it is taken (two sources sharing a suffix, or an existing incident), the ID
   gains a digest of the full alert id, so it is unique but no longer short.
 - **The hosted demo is an earlier build.** efficast-vra.vercel.app runs a June 2026 build under the
-  project's former name, without the later closure fixes, and its demo reset is open to any visitor. On a free tier (`DEPLOYMENT.md`) the backend
+  project's former name, without the later closure fixes. Its demo reset needs no login; since 2026-12-07
+  the server refuses it while the shared incident is mid-scenario and changed in the last 3 minutes (409),
+  and within 60 s of the previous reset (429). That stops one visitor from wiping another's walkthrough; it
+  is not access control. On a free tier (`DEPLOYMENT.md`) the backend
   sleeps when idle and the first request can take about 50 s; the UI shows a waking state, retries, and
   never shows data it has not received.
 - **Type checking is not a gate.** CI (`.github/workflows/ci.yml`) runs ruff, pytest, the closure
