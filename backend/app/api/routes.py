@@ -690,7 +690,8 @@ def accept_diagnosis(incident_id: str, session: Session = Depends(get_session),
 # ── generic gateway tool call (every action passes the gateway) ───────────────
 class ToolCall(BaseModel):
     args: dict = {}
-    incident_id: Optional[str] = None
+    # Bounded like the other client-supplied keys: it names a lock and an audit row.
+    incident_id: Optional[str] = Field(default=None, min_length=1, max_length=128)
     idempotency_key: Optional[str] = Field(default=None, max_length=200)
 
 
@@ -698,19 +699,27 @@ class ToolCall(BaseModel):
 def call_tool(tool_name: str, body: ToolCall, session: Session = Depends(get_session),
               principal: Principal = Depends(get_principal)) -> dict:
     from contextlib import nullcontext
+    from uuid import uuid4
 
     from app.gateway import incident_for_call
 
     # The incident comes from the arguments when the body does not name it, so the call is locked, audited
     # and breaker-scoped under the mission it acts on (the gateway refuses a body that names another one).
-    incident_id = body.incident_id or incident_for_call(session, tool_name, body.args)
+    acts_on = incident_for_call(session, tool_name, body.args)
+    incident_id = body.incident_id or acts_on
+    # A body that names no incident is a 404 before any lock is taken. When the arguments act on a
+    # different incident, the gateway's 422 for the mismatch is the more useful answer, so leave it that.
+    if body.incident_id and (acts_on is None or acts_on == body.incident_id)             and session.get(Incident, body.incident_id) is None:
+        raise HTTPException(404, f"incident {body.incident_id} not found")
     with incident_lock(incident_id) if incident_id else nullcontext():
         # Read the incident only once the lock is held, and drop anything cached before it: a call
         # racing the closing advance must see the state that advance committed, as the dedicated
         # grant route does.
         session.expire_all()
         inc = session.get(Incident, incident_id) if incident_id else None
-        correlation = inc.correlation_id if inc else "adhoc"
+        # A call with no incident runs unlocked, so it gets an audit chain of its own: a shared
+        # "adhoc" chain made concurrent calls race for the same (correlation_id, seq) and fail with a 500.
+        correlation = inc.correlation_id if inc else f"adhoc-{uuid4().hex}"
         out = gateway_execute(session, tool_name=tool_name, raw_args=body.args, principal=principal,
                               correlation_id=correlation, incident_id=incident_id,
                               idempotency_key=body.idempotency_key, port=build_port(session),
