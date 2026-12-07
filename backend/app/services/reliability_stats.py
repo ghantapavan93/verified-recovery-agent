@@ -218,9 +218,10 @@ def _hazard_read(session: Session, incident: Incident, required_window: int) -> 
             pattern = "early_life"          # infant mortality
             beta_hint = "β < 1"
             interpretation = (
-                f"Relapses cluster around cycle {mean_cycle:g}, well inside the {required_window}-cycle "
+                f"{'Relapses cluster around' if n > 1 else 'The one recorded relapse came at'} cycle "
+                f"{mean_cycle:g}, well inside the {required_window}-cycle "
                 "window — the early-life (infant-mortality) region of the bathtub curve (Weibull β<1). "
-                "That signature means the first intervention left a latent defect (e.g. a degrading "
+                "That signature suggests the first intervention left a latent defect (e.g. a degrading "
                 "component), not a random or wear-out failure. It is the statistical reason 'work "
                 "completed' is not 'recovered' — and why the full window must be verified."
             )
@@ -239,6 +240,9 @@ def _hazard_read(session: Session, incident: Incident, required_window: int) -> 
                 "component end-of-life rather than a faulty repair."
             )
 
+    if n == 1:
+        # One relapse is a single data point: say so in the sentence people read, not only in the note.
+        interpretation += " This rests on a single relapse, so it is a hint, not an established pattern."
     note = "Machine/fault-scoped recurrence history; with few data points this is a qualitative read, " \
            "not a fitted Weibull model."
     if used_prior:

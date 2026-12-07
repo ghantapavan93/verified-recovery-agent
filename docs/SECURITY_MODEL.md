@@ -91,7 +91,9 @@ decisions), and a circuit breaker per tool and incident bound the blast radius o
 actions. The breaker counts only failures of the tool itself, never a refusal on the merits, and a
 submission it (or an internal error) turned away holds closure until it is resubmitted and recorded. Policy
 **escalation** stops the agent from looping after repeated failures and hands the incident to a human.
-Every write is audited with correlation, policy, workflow, model, and prompt versions; and the agent
+Gateway actions are audited with correlation, policy, workflow, model, and prompt versions (state
+transitions outside the gateway are audited by the state machine; telemetry ingest writes no audit record,
+see `KNOWN_LIMITATIONS.md`); and the agent
 **pushes the next task to the responsible role** (notifications) so nothing waits unseen.
 
 See [`THREAT_MODEL.md`](THREAT_MODEL.md) for the adversary analysis.

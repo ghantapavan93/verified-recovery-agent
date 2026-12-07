@@ -91,6 +91,11 @@ def test_assess_reads_an_early_life_infant_mortality_hazard(session):
     assert h["pattern"] == "early_life" and h["weibull_shape_hint"] == "β < 1"
     assert h["mean_cycles_to_relapse"] is not None and h["mean_cycles_to_relapse"] < 30
     assert "infant-mortality" in h["interpretation"] or "early-life" in h["interpretation"]
+    # A single relapse must read as a hint, not a pattern.
+    if h["sample_size"] == 1:
+        assert "cluster" not in h["interpretation"] and "single relapse" in h["interpretation"]
+    else:
+        assert "single relapse" not in h["interpretation"]
 
 
 def test_assess_unavailable_before_a_contract_exists(session):
