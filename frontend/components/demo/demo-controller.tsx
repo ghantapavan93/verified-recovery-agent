@@ -3,8 +3,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Check, ChevronRight, Loader2, PlayCircle, RotateCcw, X } from "lucide-react";
-import { useState } from "react";
-import { api, getApiUser, setApiUser } from "@/lib/api";
+import { useEffect, useState } from "react";
+import { api, ApiError, getApiUser, setApiUser } from "@/lib/api";
 import { useMe } from "@/lib/hooks";
 import { USERS, useRole } from "@/lib/role";
 import { cn } from "@/lib/utils";
@@ -72,6 +72,32 @@ const STEPS: Step[] = [
   { label: "Verify recovery (cycle 30)", hint: "Publish verified recovery + knowledge candidate", run: async (inc) => { await actAs(SUP, () => api.advance(inc, 1)); } },
 ];
 
+/**
+ * The demo incident is shared by every visitor, so the panel cannot assume it starts at step 1.
+ * Map the server's incident state to the step that can run next. Returns null for states that
+ * sit between two steps, where the only safe move is a reset.
+ */
+export function stepForState(state: string | null | undefined): number | null {
+  switch (state) {
+    case "INTERVENTION_RECORDED":
+      return 0;
+    case "RECOVERY_CONTRACT_DRAFTED":
+      return 1;
+    case "READY_FOR_MONITORING":
+      return 2;
+    case "VERIFIED_RECOVERY":
+      return STEPS.length;
+    default:
+      return null;
+  }
+}
+
+function describeFailure(e: unknown): string {
+  if (e instanceof ApiError) return e.detail;
+  if (e instanceof Error) return e.message;
+  return "The step did not complete.";
+}
+
 export function DemoController() {
   const { demoOpen, setDemoOpen, agentPaused } = useShell();
   const { username } = useRole();
@@ -79,8 +105,34 @@ export function DemoController() {
   const qc = useQueryClient();
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const active = Boolean(me?.demo_mode && demoOpen);
 
-  if (!me?.demo_mode || !demoOpen) return null;
+  // Sync with the shared incident each time the panel opens.
+  useEffect(() => {
+    if (!active) return;
+    let cancelled = false;
+    api
+      .demoIds()
+      .then((d) => {
+        if (cancelled) return;
+        const next = stepForState(d.incident_state);
+        if (next === null) {
+          setNotice("Another visitor left the shared demo mid-scenario. Press Reset to replay it from the start.");
+        } else {
+          setStep(next);
+          setNotice(null);
+        }
+      })
+      .catch(() => {
+        /* the steps report their own errors */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [active]);
+
+  if (!active) return null;
   const inc = "INC-2841";
 
   const refresh = () => qc.invalidateQueries();
@@ -92,8 +144,10 @@ export function DemoController() {
       setApiUser(username);
       await STEPS[i].run(inc);
       setStep(i + 1);
+      setNotice(null);
     } catch (e) {
       console.error("demo step failed", e);
+      setNotice(`${describeFailure(e)} If the shared demo is out of step, press Reset to replay it.`);
     } finally {
       setApiUser(username);
       setBusy(false);
@@ -106,6 +160,9 @@ export function DemoController() {
     try {
       await api.demoReset();
       setStep(0);
+      setNotice(null);
+    } catch (e) {
+      setNotice(describeFailure(e));
     } finally {
       setBusy(false);
       refresh();
@@ -158,13 +215,18 @@ export function DemoController() {
       </div>
 
       <div className="flex items-center gap-2 border-t border-line p-2">
-        <Button size="sm" variant="outline" onClick={reset} disabled={busy} className="flex-1">
+        <Button size="sm" variant="outline" onClick={reset} disabled={busy} className="flex-1" title="Restarts the shared demo for every visitor">
           <RotateCcw className="h-3.5 w-3.5" /> Reset
         </Button>
         <Button size="sm" variant="primary" disabled={busy || agentPaused || step >= STEPS.length} onClick={() => runStep(step)} className="flex-1">
           {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Run next step"}
         </Button>
       </div>
+      {notice && (
+        <div role="status" className="border-t border-line bg-pending-soft px-3 py-1.5 text-[11px] text-ink">
+          {notice}
+        </div>
+      )}
       {agentPaused && <div className="border-t border-line bg-failure-soft px-3 py-1.5 text-[11px] text-failure">Agent side effects paused — resume to continue.</div>}
     </motion.aside>
   );

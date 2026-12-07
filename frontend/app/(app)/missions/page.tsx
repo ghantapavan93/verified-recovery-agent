@@ -43,7 +43,7 @@ export default function MissionControlPage() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-verified opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-verified" />
               </span>
-              Mission control · live
+              Mission control · synthetic plant
             </div>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight text-grad">Recovery fleet</h1>
             <p className="mt-1 max-w-md text-sm text-ink-mut">

@@ -158,7 +158,8 @@ Stated plainly. This is a prototype optimised for **depth of one workflow**, not
   close. Run one backend process, or move the locks to the database (row locks or advisory locks).
 - **No migrations.** Tables are created with `SQLModel.metadata.create_all`; a schema change needs a reset.
 - **Some reads write.** Several GET endpoints call `evaluate()`, which persists condition rows.
-- **No hosted instance.** Nothing is deployed right now. On a free tier (`DEPLOYMENT.md`) the backend
+- **The hosted demo is an earlier build.** efficast-vra.vercel.app runs a June 2026 build under the
+  project's former name, without the later closure fixes, and its demo reset is open to any visitor. On a free tier (`DEPLOYMENT.md`) the backend
   sleeps when idle and the first request can take about 50 s; the UI shows a waking state, retries, and
   never shows data it has not received.
 - **Type checking is not a gate.** CI (`.github/workflows/ci.yml`) runs ruff, pytest, the closure

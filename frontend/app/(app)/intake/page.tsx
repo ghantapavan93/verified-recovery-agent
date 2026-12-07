@@ -18,7 +18,7 @@ const KIND_META: Record<string, { tone: Tone; label: string }> = {
   observed: { tone: "evidence", label: "Observed" },
   derived: { tone: "agent", label: "Derived" },
   human: { tone: "brand", label: "Human" },
-  ai_interpretation: { tone: "approval", label: "AI interpretation" },
+  ai_interpretation: { tone: "approval", label: "Inferred" },
   missing: { tone: "failure", label: "Missing" },
   contradiction: { tone: "warning", label: "Contradiction" },
 };
@@ -147,7 +147,7 @@ export default function IntakePage() {
             {/* mapping studio */}
             <section className="alive rounded-2xl border border-line bg-surface-1 p-5">
               <SectionLabel className="mb-1">Mapping Studio</SectionLabel>
-              <p className="mb-3 text-[11px] text-ink-mut">The AI proposes; confirm each column before a mission is created.</p>
+              <p className="mb-3 text-[11px] text-ink-mut">The mapper proposes; confirm each column before a mission is created.</p>
               <div className="space-y-1.5">
                 {data.mappings.map((m) => (
                   <div key={m.column} className="flex items-center gap-2 rounded-lg border border-line bg-surface-2 px-3 py-2 text-xs">

@@ -11,7 +11,10 @@ decides, from evidence, whether it has.
 It is recorded from the running app with synthetic data. What each scene shows, and the code behind it,
 is in [`docs/DEMO.md`](docs/DEMO.md).
 
-No hosted instance right now; the video shows the real app and the quickstart runs it locally in about 3 minutes.
+A hosted demo runs at [efficast-vra.vercel.app](https://efficast-vra.vercel.app). It is an earlier build
+(June 2026, under the project's former name) without the later closure fixes, and its free-tier server
+takes about a minute to wake. The video shows the current app, and the quickstart runs it locally in
+about 3 minutes.
 
 Independent project. Not affiliated with any MES vendor. All plant data is
 synthetic, and nothing in the system can start, stop or reconfigure a machine.
