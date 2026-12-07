@@ -507,6 +507,8 @@ def diagnosis_view(session: Session, incident: Incident) -> dict:
         "accepted": accepted,
         "state": incident.state.value,
         "model_version": propose.model_version,
+        # The record of the model call behind this diagnosis; None when no model was called.
+        "model_call": (classify.outputs or {}).get("model_call") if classify else None,
     }
 
 
@@ -530,6 +532,9 @@ def reasoning_view(session: Session, incident: Incident) -> dict:
         "confidence": latest_confidence(session, incident.id),
         "step_count": len(steps),
         "steps": steps,
+        # One entry per model call made while reasoning (empty with the deterministic provider).
+        "model_calls": [{"seq": t.seq, "node": t.node, **(t.outputs or {})["model_call"]}
+                        for t in traces if isinstance((t.outputs or {}).get("model_call"), dict)],
         "note": ("The model proposes and explains; a deterministic evaluator judges recovery and a "
                  "policy gateway authorises every action. Reasoning here never grants permissions."),
     }

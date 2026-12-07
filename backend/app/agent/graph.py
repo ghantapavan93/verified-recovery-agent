@@ -72,6 +72,14 @@ class RecoveryAgentGraph:
     def _pv(self) -> str:
         return self.reasoning.prompt_version
 
+    def _model_call(self, incident: Incident) -> Optional[dict]:
+        """The provider's record of the model call it just made (None when no model was called),
+        stamped with the incident's correlation id so it joins the gateway audit for that thread."""
+        call = self.reasoning.take_model_call()
+        if call is not None:
+            call["correlation_id"] = incident.correlation_id
+        return call
+
     def _rec(self, incident, node, title, rationale, **kw):
         return record_trace(
             self.session, incident=incident, node=node, title=title, rationale=rationale,
@@ -261,15 +269,19 @@ class RecoveryAgentGraph:
                      for c in cites]
         dx = self.reasoning.diagnose_alert(
             incident=incident, snapshot=snap, signals=sig, retrieved=retrieved, history=hist)
+        model_call = self._model_call(incident)
 
         # 2 ── CLASSIFY the degradation (from the diagnosis) ──
+        classify_outputs = {"degradation_kind": dx.degradation_kind, "fault_code": incident.fault_code,
+                            "reasoning_source": dx.source,
+                            "motor_replaced_days_ago": sig.get("motor_replaced_days_ago")}
+        if model_call is not None:
+            classify_outputs["model_call"] = model_call
         self._rec(
             incident, "classify",
             f"Classified degradation as {dx.degradation_kind.replace('_', ' ')}",
             dx.classification_rationale,
-            outputs={"degradation_kind": dx.degradation_kind, "fault_code": incident.fault_code,
-                     "reasoning_source": dx.source,
-                     "motor_replaced_days_ago": sig.get("motor_replaced_days_ago")},
+            outputs=classify_outputs,
         )
 
         # 3 ── RETRIEVE approved procedures (with the conflict guardrail) ──
@@ -341,13 +353,17 @@ class RecoveryAgentGraph:
 
         if result.verdict == "violated":
             explain = self.reasoning.explain_recovery_failure(contract=contract, result=result)
+            reflect_outputs = {"verdict": result.verdict, "human_message": explain.get("human_message"),
+                               "recommendation": explain.get("recommendation")}
+            model_call = self._model_call(incident)
+            if model_call is not None:
+                reflect_outputs["model_call"] = model_call
             self._rec(
                 incident, "reflect",
                 explain.get("headline", "Recovery contract violated"),
                 explain.get("detail", "") + " " + explain.get("recommendation", ""),
                 inputs={"cycle": cycle, "violated": result.violated_keys},
-                outputs={"verdict": result.verdict, "human_message": explain.get("human_message"),
-                         "recommendation": explain.get("recommendation")},
+                outputs=reflect_outputs,
                 confidence=c, contract_id=contract.id,
             )
         elif result.verdict == "verified":

@@ -45,6 +45,11 @@ class ReasoningProvider(abc.ABC):
     id: str = "reasoning"
     prompt_version: str = "rp-1"
 
+    def take_model_call(self) -> dict | None:
+        """The record of the model call behind the last answer, cleared once taken. None when no model
+        was called, which is always the case for a provider that does not call one."""
+        return None
+
     def diagnose_alert(
         self, *, incident: Incident, snapshot, signals: dict, retrieved: list[dict], history: dict
     ) -> Diagnosis:
