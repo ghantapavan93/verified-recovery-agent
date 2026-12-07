@@ -64,9 +64,17 @@ def test_a_telemetry_batch_waits_for_the_incident_lock(real_client, nodemo):
     _waits_for_the_lock(lambda: ingest(real_client, [clean(1)], 1))
 
 
+def _grant_route(c, route):  # noqa: ANN001
+    if route == "dedicated":
+        return post(c, f"/api/incidents/{A}/recovery-debt/grant", SUP, json=GRANT)
+    # The generic gateway route the console uses for agent tools.
+    return post(c, "/api/tools/grant_recovery_debt", SUP, json={"args": {"incident_id": A, **GRANT}})
+
+
+@pytest.mark.parametrize("route", ["dedicated", "gateway"])
 @pytest.mark.parametrize("run", range(3))
 def test_a_grant_racing_the_closing_advance_never_leaves_a_verified_incident_with_a_waiver(
-        real_client, nodemo, monkeypatch, run):
+        real_client, nodemo, monkeypatch, run, route):
     import app.services.evaluator as evaluator
 
     c = real_client
@@ -89,7 +97,7 @@ def test_a_grant_racing_the_closing_advance_never_leaves_a_verified_incident_wit
     with ThreadPoolExecutor(1) as pool:
         closer = pool.submit(advance, c, A, 2)
         assert closing.wait(20), "the advance never reached a closing verdict"
-        grant = post(c, f"/api/incidents/{A}/recovery-debt/grant", SUP, json=GRANT)
+        grant = _grant_route(c, route)
         closer.result(timeout=30)
     debt = get(c, f"/api/incidents/{A}/recovery-debt")
     verified = state(c, A) == "VERIFIED_RECOVERY"

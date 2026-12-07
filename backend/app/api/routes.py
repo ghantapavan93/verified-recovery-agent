@@ -704,9 +704,13 @@ def call_tool(tool_name: str, body: ToolCall, session: Session = Depends(get_ses
     # The incident comes from the arguments when the body does not name it, so the call is locked, audited
     # and breaker-scoped under the mission it acts on (the gateway refuses a body that names another one).
     incident_id = body.incident_id or incident_for_call(session, tool_name, body.args)
-    inc = session.get(Incident, incident_id) if incident_id else None
-    correlation = inc.correlation_id if inc else "adhoc"
     with incident_lock(incident_id) if incident_id else nullcontext():
+        # Read the incident only once the lock is held, and drop anything cached before it: a call
+        # racing the closing advance must see the state that advance committed, as the dedicated
+        # grant route does.
+        session.expire_all()
+        inc = session.get(Incident, incident_id) if incident_id else None
+        correlation = inc.correlation_id if inc else "adhoc"
         out = gateway_execute(session, tool_name=tool_name, raw_args=body.args, principal=principal,
                               correlation_id=correlation, incident_id=incident_id,
                               idempotency_key=body.idempotency_key, port=build_port(session),
