@@ -27,7 +27,10 @@ class DeterministicReasoningProvider(ReasoningProvider):
         self, *, incident: Incident, intervention: Intervention, retrieved: list[dict]
     ) -> RecoveryContractSpec:
         contract_no = IDS["contract_no"]
-        if intervention.sequence >= 2 or intervention.kind == "bearing_replacement":
+        # The template follows the workflow: only the contingency that reopening creates
+        # (sequence 2) gets V2. Choosing it from the intervention kind let a model's first-triage
+        # pick draft a contract that records a V1 failure and has no contract_review approval.
+        if intervention.sequence >= 2:
             return build_v2_spec(incident.id, intervention.id, contract_no)
         return build_v1_spec(incident.id, intervention.id, contract_no)
 
