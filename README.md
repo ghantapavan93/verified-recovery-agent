@@ -92,8 +92,8 @@ Measured on 2026-12-07 from a fresh clone of this branch. Details and caveats in
 
 | Check | Result |
 |---|---|
-| Backend tests (`pytest`) | 546 pass |
-| Frontend tests (`vitest`), `tsc`, `eslint` | 40 pass, clean, clean |
+| Backend tests (`pytest`) | 575 pass |
+| Frontend tests (`vitest`), `tsc`, `eslint` | 47 pass, clean, clean |
 | `ruff check .` (as CI runs it, from `backend/`) | clean (`mypy` is not clean and is not a gate) |
 | Black-box probes against a running backend (`scripts/hostile_probes.py`) | 48 of 48 checks pass, plus 1 informational (8 of the first 10 failed before the hardening pass; 37 more came from outside reviews) |
 | Scripted eval (`python -m app.cli eval`) | 42 of 42 variants: 4 relapses and 1 genuine recovery, 16 evidence ordering (including a future-stamped pass, a fail lost to an infrastructure error, and a lost fail that another role, a replay or a refused pass tries to clear), 14 closure inputs (a reading that fails mid-window, one taken before the repair, a telemetry gap or sequence hole, generated cycles outside demo mode, an early quality release, a withdrawn approval, a temperature that climbs and ends below its start, an F27 spelled differently or already read by another incident, a recorded-telemetry recovery that must close), 7 closure holds (waivers and stuck or dithering sensors) |

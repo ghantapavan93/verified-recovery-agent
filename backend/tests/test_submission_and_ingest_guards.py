@@ -155,6 +155,8 @@ def test_refused_submissions_do_not_shut_out_the_quality_engineers_fail(real_cli
 
 def test_a_breaker_is_scoped_to_one_incident(real_client: TestClient, monkeypatch):
     c = real_client
+    # The tool route 404s an incident that does not exist, so triage the alert to create INC first.
+    assert _post(c, "/api/alerts/ALERT-7731/triage", SUP).status_code == 200
     monkeypatch.setattr(REGISTRY["submit_evidence"], "handler", _boom)
     body = {"incident_id": INC, "args": {"requirement_id": "EVR-x", "value_num": 1.0}}
     codes = [_post(c, "/api/tools/submit_evidence", TECH, json=body).status_code for _ in range(4)]
