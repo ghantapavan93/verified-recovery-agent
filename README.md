@@ -28,10 +28,16 @@ labelled synthetic everywhere they appear. A deterministic evaluator, not the la
 whether the contract holds. The incident closes only when it does; if the fault recurs, the incident
 reopens and a contingency starts.
 
-- **Bounded agent.** The agent triages alerts, ranks causes, drafts contracts and explains results. Every
-  side effect goes through an action gateway: schema, identity, plant scope, role, risk class, policy,
-  human approval, idempotency, circuit breaker, then a hash-chained audit record. Machine-control actions
-  do not exist as tools; a test enforces that.
+- **Bounded agent.** The agent triages alerts, ranks causes, drafts contracts and explains results.
+  Contract drafting, evidence submission, approvals, waiver grants, reopening, the closure decision,
+  knowledge candidates and every `/api/tools/*` call go through an action gateway: schema, identity,
+  plant scope, role, risk class, policy, human approval, idempotency, circuit breaker, then a
+  hash-chained audit record. The other writes do not: alert triage (it creates the incident and the
+  proposed intervention), accepting a diagnosis, contract review, starting monitoring, recording cycles,
+  contingency approval and completion, waiver settlement, knowledge review, telemetry ingest, shift
+  handoffs, intake missions and the demo routes. Those are role-checked in their routes, and state
+  changes among them are audited by the state machine, but they skip the gateway's policy, idempotency
+  and circuit-breaker steps. Machine-control actions do not exist as tools; a test enforces that.
 - **One check owns closure.** No one, human or agent, can publish "verified recovery" ahead of it. A
   single pure function over the recorded ledger decides it, and the state machine runs it again before
   any move to verified ([ADR 0006](docs/adr/0006-closure-is-one-invariant-over-the-ledger.md)). Every

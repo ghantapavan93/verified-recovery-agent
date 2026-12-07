@@ -157,7 +157,25 @@ Stated plainly. This is a prototype optimised for **depth of one workflow**, not
   instead of duplicate cycles, but a waiver or batch in another process is not serialised with the
   close. Run one backend process, or move the locks to the database (row locks or advisory locks).
 - **No migrations.** Tables are created with `SQLModel.metadata.create_all`; a schema change needs a reset.
-- **Some reads write.** Several GET endpoints call `evaluate()`, which persists condition rows.
+- **Some reads write, without the incident lock.** About 15 GET endpoints (`/missions`, the contract,
+  evidence, outcome, disposition, release-matrix, evidence-plan, mission-spine, recovery-debt and
+  diagnosis reads among them) call `evaluate()`, which sets `RecoveryCondition.status`, `current_value`
+  and `evaluated_at`, and then commit, without taking the incident lock. A read racing a write can
+  therefore commit a status computed from the state before that write; the next evaluation corrects it.
+  Closure is not affected: the closure invariant reads the recorded ledger, never the stored status
+  ([ADR 0006](adr/0006-closure-is-one-invariant-over-the-ledger.md)). Two advisory reads do use the stored
+  status: `quality_release_satisfied` (the disposition view and the false-closure risk) checks that every
+  quality condition is stored as PASSED, so for a moment they can lag or lead. Making these GETs compute
+  in memory without committing touches every evaluating read and was left for a later change.
+- **Not every write goes through the action gateway.** The gateway covers contract drafting, evidence,
+  approvals, waiver grants, reopening, the closure decision, knowledge candidates and `/api/tools/*`.
+  Alert triage, diagnosis acceptance, contract review, starting monitoring, recording cycles, contingency
+  approval and completion, waiver settlement, knowledge review, telemetry ingest, shift handoffs, intake
+  missions and the demo routes write directly: they are role-checked in the route and their state
+  changes are audited, but they skip the gateway's policy, idempotency and circuit-breaker steps.
+- **Incident IDs from alerts.** A triaged alert's incident is `INC-{numeric suffix of the alert id}`
+  when that ID is free. When it is taken (two sources sharing a suffix, or an existing incident), the ID
+  gains a digest of the full alert id, so it is unique but no longer short.
 - **The hosted demo is an earlier build.** efficast-vra.vercel.app runs a June 2026 build under the
   project's former name, without the later closure fixes, and its demo reset is open to any visitor. On a free tier (`DEPLOYMENT.md`) the backend
   sleeps when idle and the first request can take about 50 s; the UI shows a waking state, retries, and
@@ -166,7 +184,7 @@ Stated plainly. This is a prototype optimised for **depth of one workflow**, not
   eval and the probes for the backend, and tsc, eslint, vitest and `next build` for the frontend. `mypy app` still
   reports errors and is not run.
 - The Docker image, CI and local development all use Python 3.13, but the image build is not run in CI.
-- The **Docker Compose / Postgres + pgvector** path is provided and standard, but the *verified* path
+- The **Docker Compose / Postgres** path is provided and standard, but the *verified* path
   in this build is the local SQLite one; the Compose images were authored but not exhaustively
   run-tested in the build environment.
 - The transactional **outbox** is fully closed-loop: events are written in-transaction and relayed by
@@ -177,9 +195,12 @@ Stated plainly. This is a prototype optimised for **depth of one workflow**, not
   in production).
 
 ## RAG
-- Embeddings are a **deterministic lexical hash** (no semantic model), good enough to demonstrate
-  applicability/approval filtering and conflict detection, but not production retrieval quality.
-  pgvector + real embeddings is the documented upgrade.
+- Embeddings are a **deterministic lexical hash**: a 256-dimension hashed bag of words ranked by
+  cosine (`rag/embeddings.py`). It matches shared words, not meaning; there is no semantic model and no
+  pgvector. It is good enough to demonstrate applicability/approval filtering and conflict detection,
+  not production retrieval quality. Real embeddings would replace that one module.
+- The contract draft's **policy checklist** (trace node `self_critique`) is a deterministic check run
+  once. Nothing revises a draft that fails it; the failure is shown to the human reviewer.
 
 ## Frontend
 - Screens cover the required surfaces; it is **not** a full MES UI (no planner, inventory editor,
