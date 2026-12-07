@@ -159,6 +159,21 @@ class RecoveryService:
     def _graph(self) -> RecoveryAgentGraph:
         return RecoveryAgentGraph(self.session, port=self.port, reasoning=self.reasoning)
 
+    def _incident_id_for(self, alert_id: str) -> str:
+        """``INC-{numeric suffix}`` when that ID is free, so the seeded demo IDs stay readable. Two
+        sources can share a suffix (``MON-A-100`` and ``MON-B-100``), and an alert can share one with
+        an existing incident; then the ID gains a digest of the full alert id instead of colliding on
+        the primary key."""
+        readable = f"INC-{alert_id.split('-')[-1]}"
+        if self.session.get(Incident, readable) is None:
+            return readable
+        digest = hashlib.sha256(alert_id.encode("utf-8")).hexdigest()
+        for width in (8, 16, 64):
+            candidate = f"{readable}-{digest[:width]}"
+            if self.session.get(Incident, candidate) is None:
+                return candidate
+        raise WorkflowError(f"no free incident id for alert {alert_id}")
+
     # ── front of the loop: upstream alert → triage → proposed intervention ──────────
     def triage_from_alert(self, alert) -> Incident:
         """Ingest an upstream alert, run the agent's triage/diagnosis, and create an incident with a
@@ -178,7 +193,7 @@ class RecoveryService:
         except ValueError:
             severity = Severity.S2
         incident = Incident(
-            id=f"INC-{alert.id.split('-')[-1]}",
+            id=self._incident_id_for(alert.id),
             tenant_id=machine.tenant_id,
             plant_id=machine.plant_id,
             machine_id=alert.machine_id,
