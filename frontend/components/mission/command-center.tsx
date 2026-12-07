@@ -89,7 +89,7 @@ export function CommandCenter({ m }: { m: MissionDetail }) {
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
           <StatusRing sig={d.sig} pct={pct} can={!!disp?.can_close} />
           <div className="min-w-0">
-            <div className="label">Recovery command center · live</div>
+            <div className="label">Recovery command center</div>
             <h2 className="mt-1 text-3xl font-semibold tracking-tight text-grad sm:text-4xl">{d.label}</h2>
             <p className="mt-1.5 max-w-xl text-sm text-ink">{disp?.meaning ?? m.next_action}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2">

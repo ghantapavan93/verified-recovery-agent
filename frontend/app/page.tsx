@@ -20,7 +20,7 @@ const SLIDES = [
   { tone: "76,125,255", kicker: "01 · The intervention", title: "The work order is completed.",
     body: "A technician finishes the fix and closes the ticket. On paper, the line is back in production." },
   { tone: "230,235,242", kicker: "02 · The verification", title: "But did production actually recover?",
-    body: "The Recovery Contract lists the evidence closure needs: 30 stable cycles under comparable conditions, the live signals (vibration, temperature, cycle time), a first-piece quality check and a human release. The agent can propose; it cannot close." },
+    body: "The Recovery Contract lists the evidence closure needs: 30 stable cycles under comparable conditions, the machine signals (vibration, temperature, cycle time), a first-piece quality check and a human release. The agent can propose; it cannot close." },
   { tone: "45,212,167", kicker: "03 · The verdict", title: "Verified — or reopened.",
     body: "Only when every condition holds does the deterministic contract issue a verified release. If the originating fault returns inside the verification window, the incident reopens automatically." },
 ];

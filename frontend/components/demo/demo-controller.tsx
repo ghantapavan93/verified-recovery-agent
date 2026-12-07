@@ -156,6 +156,7 @@ export function DemoController() {
   };
 
   const reset = async () => {
+    if (!window.confirm("Reset restarts the shared demo for every visitor. Continue?")) return;
     setBusy(true);
     try {
       await api.demoReset();

@@ -57,7 +57,7 @@ export function RecoveryTwin({ incidentId }: { incidentId: string }) {
     <section className="space-y-4 rounded-xl border border-line bg-surface-1 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="label mb-1 flex items-center gap-1.5"><Activity className="h-3.5 w-3.5 text-agent" /> Recovery Twin · live trajectory replay</div>
+          <div className="label mb-1 flex items-center gap-1.5"><Activity className="h-3.5 w-3.5 text-agent" /> Recovery Twin · trajectory replay</div>
           <p className="max-w-2xl text-sm text-ink-mut">{t.summary}</p>
         </div>
         <div className="flex items-center gap-2">
