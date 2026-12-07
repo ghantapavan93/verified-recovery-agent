@@ -35,3 +35,23 @@ def test_fcrs_elevated_mid_window_before_relapse(session):
 def test_fcrs_unavailable_before_a_contract(session):
     inc = session.get(Incident, IDS["incident"])         # seeded, no contract drafted yet
     assert assess_false_closure_risk(session, inc)["available"] is False
+
+
+def test_fcrs_reports_insufficient_data_before_any_cycle_is_observed(session):
+    # Found by an outside review: with no observed cycle the score was a number (e.g. 58%) built only
+    # from fixed defaults. It now says there is not enough data instead of showing a precise figure.
+    _svc, inc, _c1 = to_monitoring(session)
+    r = assess_false_closure_risk(session, inc)
+    assert r["available"] is True
+    assert r["risk"] is None and r["risk_pct"] is None
+    assert r["band"] == "insufficient_data"
+    assert r["observed_cycles"] == 0
+    assert "no post-repair cycle" in r["reason"].lower()
+
+
+def test_fcrs_gives_a_number_once_a_cycle_is_observed(session):
+    svc, inc, _c1 = to_monitoring(session)
+    svc.advance(inc, 1)
+    r = assess_false_closure_risk(session, inc)
+    assert r["band"] in ("low", "elevated", "high")
+    assert isinstance(r["risk_pct"], int) and r["observed_cycles"] == 1

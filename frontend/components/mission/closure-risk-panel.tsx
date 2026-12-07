@@ -34,6 +34,20 @@ export function ClosureRiskPanel({ incidentId }: { incidentId: string }) {
       </section>
     );
   }
+  if (data.band === "insufficient_data" || data.risk_pct == null) {
+    // No observed cycle yet: a percentage here would come from fixed defaults, not from this recovery.
+    return (
+      <section className="rounded-xl border border-line bg-surface-1 p-6 text-sm" aria-live="polite">
+        <div className="flex items-center gap-2">
+          <Gauge className="h-4 w-4 text-agent" aria-hidden />
+          <h3 className="text-sm font-semibold text-ink-hi">Closure risk</h3>
+          <span className="text-[12px] text-ink-mut">false‑closure · advisory</span>
+        </div>
+        <p className="mt-2 font-medium text-ink">Not enough data yet</p>
+        {data.reason && <p className="mt-1 text-[12px] text-ink-mut">{data.reason}</p>}
+      </section>
+    );
+  }
   const band = BAND[data.band ?? "low"] ?? BAND.low;
   const risk = data.risk ?? 0;
   const offset = shown ? ARC * (1 - risk) : ARC; // animate fill on mount

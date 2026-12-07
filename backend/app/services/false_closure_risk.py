@@ -91,6 +91,7 @@ def assess_false_closure_risk(session: Session, incident: Incident) -> dict:
     # 3. stable‑cycle shortfall
     win = _latest_window(session, contract.id)
     fault_in_window = False
+    observed = 0
     if win is not None:
         required = win.required_stable_cycles or 30
         shortfall = _clamp((required - win.stable_streak) / required) if required else 0.0
@@ -100,6 +101,28 @@ def assess_false_closure_risk(session: Session, incident: Incident) -> dict:
             select(RecoveryObservation).where(RecoveryObservation.window_id == win.id)
         ).all()
         fault_in_window = any(o.fault_code for o in obs)
+        observed = len(obs)
+
+    if observed == 0:
+        # With no post-repair cycle the factors are fixed defaults and seeded priors, not observations of
+        # this recovery; a percentage built from them would be false precision.
+        return {
+            "available": True,
+            "incident_id": incident.id,
+            "risk": None,
+            "risk_pct": None,
+            "band": "insufficient_data",
+            "observed_cycles": 0,
+            "reason": ("No post-repair cycle has been observed yet, so there is nothing to score. The "
+                       "closure risk appears after the first monitored cycle."),
+            "recommendation": "Not enough data yet: start monitoring and record post-repair cycles.",
+            "dominant_driver": None,
+            "fault_in_window": False,
+            "quality_released": bool(quality_release_satisfied(session, contract.id)[0]),
+            "factors": [],
+            "basis": ("Advisory, read-only decision aid; NOT the closure verdict (the deterministic "
+                      "evaluator owns closure)."),
+        }
 
     # 4. weakest validated evidence
     reqs = {r.id: r for r in session.exec(
@@ -140,6 +163,7 @@ def assess_false_closure_risk(session: Session, incident: Incident) -> dict:
         "risk": risk,
         "risk_pct": round(risk * 100),
         "band": band,
+        "observed_cycles": observed,
         "recommendation": recommendation,
         "dominant_driver": (dominant["label"] if dominant else None),
         "fault_in_window": fault_in_window,

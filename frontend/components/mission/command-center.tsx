@@ -114,9 +114,14 @@ export function CommandCenter({ m }: { m: MissionDetail }) {
       {/* ── SIGNAL CONSTELLATION ───────────────────────────────────────────── */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Tile i={0} icon={<Gauge className="h-4 w-4" />} title="Closure risk"
-          sig={risk?.band === "high" ? "failure" : risk?.band === "elevated" ? "warning" : "verified"}>
-          <ArcGauge pct={risk?.risk_pct ?? 0} sig={risk?.band === "high" ? "failure" : risk?.band === "elevated" ? "warning" : "verified"} mounted={mounted} />
-          <Caption>{(risk?.band ?? "low").replace(/_/g, " ")} · false-closure</Caption>
+          sig={risk?.risk_pct == null ? "steel" : risk.band === "high" ? "failure" : risk.band === "elevated" ? "warning" : "verified"}>
+          {risk?.risk_pct == null ? (
+            // No observed cycle yet (or not loaded): no number, since one would come from defaults alone.
+            <p className="text-sm font-medium text-ink">Not enough data yet</p>
+          ) : (
+            <ArcGauge pct={risk.risk_pct} sig={risk.band === "high" ? "failure" : risk.band === "elevated" ? "warning" : "verified"} mounted={mounted} />
+          )}
+          <Caption>{risk?.risk_pct == null ? "no observed cycles" : (risk.band ?? "low").replace(/_/g, " ")} · false-closure</Caption>
         </Tile>
 
         <Tile i={1} icon={<Fingerprint className="h-4 w-4" />} title="Recovery signature"

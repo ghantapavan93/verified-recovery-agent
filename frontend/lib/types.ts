@@ -1059,9 +1059,10 @@ export interface FcrsFactor {
 export interface ClosureRiskView {
   available: boolean;
   incident_id: string;
-  risk?: number;
-  risk_pct?: number;
-  band?: string; // low | elevated | high
+  risk?: number | null; // null when no post-repair cycle has been observed
+  risk_pct?: number | null;
+  band?: string; // low | elevated | high | insufficient_data
+  observed_cycles?: number;
   recommendation?: string;
   dominant_driver?: string | null;
   fault_in_window?: boolean;
