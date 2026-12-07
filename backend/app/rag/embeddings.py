@@ -1,8 +1,8 @@
 """Deterministic lexical embeddings (hashing bag-of-words → unit vector).
 
 No ML model and no network — fully deterministic, which keeps the demo reproducible and the tests
-stable. In production this module is swapped for real embeddings stored in pgvector; the
-``RetrievalPort`` shape (embed + cosine) is unchanged.
+stable. It matches shared words, not meaning. A real embedding model (for example stored in pgvector)
+could replace this module behind the same embed + cosine shape; none is implemented.
 """
 
 from __future__ import annotations

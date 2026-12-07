@@ -130,3 +130,20 @@ def test_concurrent_ad_hoc_tool_calls_never_500(real_client):
     with ThreadPoolExecutor(8) as pool:
         codes = list(pool.map(_call, range(16)))
     assert all(c < 500 for c in codes), codes
+
+
+# ── 6. trace wording says what the code does ──────────────────────────────────
+def test_traces_call_retrieval_lexical_and_the_checklist_a_single_pass(session):
+    from app.agent.trace import list_traces
+    from tests.helpers import to_monitoring
+
+    _svc, inc, _c = to_monitoring(session)
+    traces = list_traces(session, inc.id)
+    retrieve = [t for t in traces if t.node == "retrieve"]
+    checklist = [t for t in traces if t.node == "self_critique"]
+    assert retrieve and checklist
+    # Retrieval ranks a 256-dim hashed bag of words (rag/embeddings.py), not semantic embeddings.
+    assert all("semantic similarity" not in t.rationale for t in retrieve)
+    assert all("lexical" in t.rationale for t in retrieve)
+    # The checklist is run once on the draft; nothing revises it between runs.
+    assert all("run once" in t.rationale and t.revision == 0 for t in checklist)

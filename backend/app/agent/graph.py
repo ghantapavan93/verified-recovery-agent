@@ -3,6 +3,8 @@
 A fixed sequence of steps that drafts a recovery contract and comments on monitoring:
 
     perceive → retrieve → hypothesize → draft → self_critique → decide        (contract drafting)
+
+``self_critique`` is a deterministic policy checklist run once over the draft; it does not revise it.
     observe / reflect                                                          (during monitoring)
 
 With no model configured, the hypothesis and the draft come from a deterministic template
@@ -36,8 +38,6 @@ from app.domain.models import (
 from app.rag import detect_conflicts, search
 from app.reasoning.base import ReasoningProvider
 from app.services.evaluator import EvaluationResult
-
-MAX_REVISIONS = 2
 
 # Maps a recommended maintenance intervention to the component it acts on (for proposal linkage).
 _COMPONENT_FOR_INTERVENTION = {
@@ -117,9 +117,9 @@ class RecoveryAgentGraph:
         self._rec(
             incident, "retrieve",
             f"Retrieved {len(approved)} approved sources; suppressed {len(filtered_out)} non-authoritative",
-            ("Retrieval filters by machine applicability and approval status *before* semantic "
-             "similarity. Obsolete revisions and unapproved technician notes are excluded and can "
-             "never override approved policy."),
+            ("Retrieval filters by machine applicability and approval status *before* ranking by "
+             "lexical similarity (a hashed bag of words, not a semantic model). Obsolete revisions and "
+             "unapproved technician notes are excluded and can never override approved policy."),
             inputs={"query": req_query, "machine_model": model, "component": comp_key},
             outputs={"approved_count": len(approved), "suppressed": filtered_out,
                      "conflicts": conflicts.get("conflicts", [])},
@@ -172,25 +172,20 @@ class RecoveryAgentGraph:
             },
         )
 
-        # 5 ── SELF_CRITIQUE: the draft is checked against the contract rules. ──
-        # Self-reflection alone is unreliable (arXiv 2510.18254), so we critique the draft against a
-        # *deterministic* policy checklist rather than trusting the model to grade itself.
+        # 5 ── POLICY CHECKLIST (node name kept as self_critique): the draft is checked once against a
+        # *deterministic* policy checklist rather than trusting the model to grade itself. Nothing here
+        # revises the draft; a draft that fails the checklist goes to human review marked as failing.
         ok, checks, notes = self._critique(spec)
-        revision = 0
-        # (Deterministic templates already satisfy the checklist; the loop is the seam by which a
-        #  hosted model's draft would be revised until it does. Bounded to MAX_REVISIONS.)
-        while not ok and revision < MAX_REVISIONS:
-            revision += 1
-            ok, checks, notes = self._critique(spec)
         self._rec(
             incident, "self_critique",
-            ("Draft satisfies approved recovery policy" if ok
+            ("Draft passes the policy checklist" if ok
              else "Draft is missing required policy elements"),
-            ("Deterministic checklist over the draft: originating-fault non-recurrence is a reopening "
-             "trigger; a full stable-cycle window is required; quality release is gated on a human; "
-             "and the required approvals/evidence are present. The model cannot weaken any of these."),
+            ("Deterministic checklist over the draft, run once with no revision: originating-fault "
+             "non-recurrence is a reopening trigger; a full stable-cycle window is required; quality "
+             "release is gated on a human; and the required approvals/evidence are present. The model "
+             "cannot weaken any of these."),
             outputs={"critique_ok": ok, "checks": checks},
-            revision=revision,
+            revision=0,
         )
 
         # 6 ── DECIDE: hand the contract to humans for review (no autonomous closure). ──

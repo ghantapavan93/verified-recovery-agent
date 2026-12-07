@@ -386,7 +386,7 @@ def notification_view(n) -> dict:
 
 _NODE_LABEL = {
     "perceive": "Perceive", "retrieve": "Retrieve", "hypothesize": "Hypothesize",
-    "draft": "Draft contract", "self_critique": "Self-critique", "decide": "Decide",
+    "draft": "Draft contract", "self_critique": "Policy checklist", "decide": "Decide",
     "observe": "Observe", "reflect": "Reflect",
 }
 

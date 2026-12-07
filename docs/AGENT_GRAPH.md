@@ -39,7 +39,7 @@ inbox.
 | 2 | **retrieve** | approval/recency-filtered manual retrieval + conflict detection; records which non-authoritative sources were **suppressed** | read-only |
 | 3 | **hypothesize** | ranks failure hypotheses against historical precedent (alignment vs. latent bearing) | read-only |
 | 4 | **draft** | structures the Recovery Contract spec (conditions, evidence, approvals, window, policy) | proposes |
-| 5 | **self_critique** | a *deterministic* checklist over the draft (fault-non-recurrence enforced, ≥30-cycle window, human-gated quality, required evidence/approvals); at most 2 revisions | deterministic check |
+| 5 | **self_critique** | a *deterministic* checklist over the draft (fault-non-recurrence enforced, ≥30-cycle window, human-gated quality, required evidence/approvals), run once; nothing revises the draft | deterministic check |
 | 6 | **decide** | hands the contract to humans for review; emits a deliberately *low* recovery confidence | proposes |
 
 ### Monitoring flow — `RecoveryAgentGraph.observe(incident, contract, result, …)`
@@ -61,7 +61,7 @@ A real run of the canonical scenario produces:
 #2 retrieve                    Retrieved 4 approved sources; suppressed 6 non-authoritative
 #3 hypothesize                 Ranked recovery hypotheses against historical precedent
 #4 draft                       Drafted RC-1042 v1 — 7 conditions
-#5 self_critique               Draft satisfies approved recovery policy
+#5 self_critique               Draft passes the policy checklist
 #6 decide        conf 0.40     Contract ready for human review
 #7 observe       conf 0.54     Monitoring — cautious progress
 #8 reflect       conf 0.05     Recovery Contract RC-1042 v1 violated — fault F27 recurred

@@ -25,7 +25,7 @@ scale-to-zero resume doesn't error; `frontend/next.config.mjs` reads `BACKEND_UR
 2. Copy the **connection string**. Prefer the **direct** URL (the host *without* `-pooler`) for this
    single small service — e.g. `postgresql://user:pass@ep-xxx.us-east-2.aws.neon.tech/neondb?sslmode=require`.
 3. Keep it handy for step 2. (Neon scales to zero after ~5 min idle and resumes in <1 s — the backend's
-   pre-ping handles it. pgvector is available later for the semantic-RAG evolution.)
+   pre-ping handles it. Retrieval does not use pgvector; it is a lexical hashed bag of words.)
 
 ## 2) Render — the backend (~5 min)
 **Blueprint (recommended):** Render → **New → Blueprint** → pick this repo. It reads `render.yaml`

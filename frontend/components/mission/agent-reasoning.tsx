@@ -104,7 +104,7 @@ function Header({ data }: { data: ReasoningView }) {
             : data.provider
               ? "Proposal written by a hosted model. "
               : ""}
-          Steps: perceive → retrieve → hypothesize → draft → self-critique → decide.
+          Steps: perceive → retrieve → hypothesize → draft → policy checklist → decide.
         </p>
       </div>
       <div className="flex items-center gap-2">

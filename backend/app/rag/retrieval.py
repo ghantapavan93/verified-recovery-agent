@@ -1,4 +1,4 @@
-"""Filtered semantic retrieval.
+"""Filtered lexical retrieval (hashed bag-of-words vectors ranked by cosine; no semantic model).
 
 Order of operations is the whole point: **filter by applicability + approval status first**, then
 rank by cosine similarity. An obsolete revision or unapproved note is removed *before* ranking, so it

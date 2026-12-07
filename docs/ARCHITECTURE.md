@@ -109,9 +109,9 @@ Every step writes an `AuditEvent` with a monotonic per-correlation `seq` and pol
 prompt versions.
 
 ## Technology & runnability
-FastAPI · SQLModel · Pydantic v2 · NumPy (cosine retrieval). **SQLite + in-process vector store by
-default — zero infra.** PostgreSQL + pgvector is the documented production path (Docker Compose
-provided). Deterministic reasoning needs no API key. Next.js 16 + TypeScript + Tailwind (Forge System)
+FastAPI · SQLModel · Pydantic v2 · NumPy (cosine over hashed bag-of-words vectors: lexical, not
+semantic). **SQLite by default — zero infra.** PostgreSQL is supported (Docker Compose provided);
+pgvector and real embeddings are not implemented. Deterministic reasoning needs no API key. Next.js 16 + TypeScript + Tailwind (Forge System)
 + TanStack Query + Radix + Framer Motion for the UI; it consumes backend truth only and duplicates no
 business rule.
 
