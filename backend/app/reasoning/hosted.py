@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 import logging
 import re
-from dataclasses import replace
+from dataclasses import fields, replace
 
 import httpx
 
@@ -201,7 +201,7 @@ class HostedReasoningProvider(DeterministicReasoningProvider):
             confidence = det.diagnostic_confidence
         confidence = max(0.0, min(1.0, confidence))
 
-        return Diagnosis(
+        dx = Diagnosis(
             degradation_kind=_capped_str(data.get("degradation_kind"), 60, det.degradation_kind),
             classification_rationale=_capped_str(
                 data.get("classification_rationale"), 280, det.classification_rationale),
@@ -217,6 +217,11 @@ class HostedReasoningProvider(DeterministicReasoningProvider):
             diagnostic_confidence=confidence,
             source=f"hosted:{self.model}",
         )
+        # Label the diagnosis hosted only if the model changed something. A reply whose every field
+        # was missing or invalid is the deterministic diagnosis, and the UI must not call it live.
+        if all(getattr(dx, f.name) == getattr(det, f.name) for f in fields(Diagnosis) if f.name != "source"):
+            return replace(det, source="deterministic (hosted fallback: no usable field in the model reply)")
+        return dx
 
     def explain_recovery_failure(self, *, contract: RecoveryContract, result: EvaluationResult) -> dict:
         base = super().explain_recovery_failure(contract=contract, result=result)

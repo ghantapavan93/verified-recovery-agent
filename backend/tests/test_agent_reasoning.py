@@ -117,3 +117,19 @@ def test_hosted_diagnose_caps_and_clamps(monkeypatch):
     assert len(dx.degradation_kind) <= 60            # capped
     assert dx.diagnostic_confidence == 1.0           # clamped to [0,1]
     assert dx.root_causes[0]["likelihood"] == "secondary"  # bogus likelihood normalized
+
+
+def test_hosted_reply_with_no_usable_field_is_labelled_deterministic(monkeypatch):
+    # Valid JSON, but every field is missing or out of bounds: nothing the model said was used.
+    payload = json.dumps({"recommended_kind": "start_machine", "diagnostic_confidence": "high"})
+    dx = _hosted_returning(monkeypatch, payload).diagnose_alert(
+        incident=_incident(), snapshot=_snap(), signals={}, retrieved=[], history=_HIST)
+    assert dx.source == "deterministic (hosted fallback: no usable field in the model reply)"
+
+
+def test_hosted_reply_with_one_usable_field_is_labelled_hosted(monkeypatch):
+    payload = json.dumps({"summary": "Coupling misalignment is the likely cause."})
+    dx = _hosted_returning(monkeypatch, payload).diagnose_alert(
+        incident=_incident(), snapshot=_snap(), signals={}, retrieved=[], history=_HIST)
+    assert dx.source.startswith("hosted:")
+    assert dx.summary == "Coupling misalignment is the likely cause."
