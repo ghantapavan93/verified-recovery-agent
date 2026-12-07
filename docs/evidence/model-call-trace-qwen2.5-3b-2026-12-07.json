@@ -1,0 +1,105 @@
+{
+  "trace_step": {
+    "id": "RSN-9A86786FE3",
+    "incident_id": "INC-7731",
+    "correlation_id": "cor-ALERT-7731",
+    "seq": 2,
+    "node": "classify",
+    "title": "Classified degradation as vibration",
+    "rationale": "Vibration readings (7.4 mm/s) exceed the established upper limit (4.0 mm/s) indicating potential mechanical issues.",
+    "outputs": {
+      "degradation_kind": "vibration",
+      "fault_code": "F27",
+      "reasoning_source": "hosted:qwen2.5:3b-instruct",
+      "motor_replaced_days_ago": 9,
+      "model_call": {
+        "purpose": "diagnose_alert",
+        "provider": "HostedReasoningProvider",
+        "api": "anthropic-messages",
+        "model_id": "qwen2.5:3b-instruct",
+        "model_id_source": "response",
+        "model_configured": "qwen2.5:3b-instruct",
+        "model_returned": "qwen2.5:3b-instruct",
+        "prompt_id": "diagnose_alert",
+        "prompt_version": "hosted-1",
+        "prompt_hash": "3ba0bd40375ef124",
+        "started_at": "2026-12-07T13:28:13.441Z",
+        "duration_ms": 7470.9,
+        "http_status": 200,
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 577,
+          "cache_read_input_tokens": 5,
+          "output_tokens": 297
+        },
+        "validation": "valid",
+        "error": null,
+        "fields_from_model": [
+          "degradation_kind",
+          "classification_rationale",
+          "root_causes",
+          "recommended_kind",
+          "recommended_title",
+          "recommended_description",
+          "recommended_hypothesis",
+          "contingency.kind",
+          "contingency.note",
+          "summary",
+          "diagnostic_confidence"
+        ],
+        "fields_same_as_deterministic": [],
+        "fallback": null,
+        "correlation_id": "cor-ALERT-7731",
+        "action_disposition": null,
+        "action_disposition_note": "not decided at the reasoning layer; see the gateway AuditEvent log for this correlation_id"
+      }
+    },
+    "model_version": "HostedReasoningProvider",
+    "prompt_version": "hosted-1"
+  },
+  "reasoning_view_model_calls": [
+    {
+      "seq": 2,
+      "node": "classify",
+      "purpose": "diagnose_alert",
+      "provider": "HostedReasoningProvider",
+      "api": "anthropic-messages",
+      "model_id": "qwen2.5:3b-instruct",
+      "model_id_source": "response",
+      "model_configured": "qwen2.5:3b-instruct",
+      "model_returned": "qwen2.5:3b-instruct",
+      "prompt_id": "diagnose_alert",
+      "prompt_version": "hosted-1",
+      "prompt_hash": "3ba0bd40375ef124",
+      "started_at": "2026-12-07T13:28:13.441Z",
+      "duration_ms": 7470.9,
+      "http_status": 200,
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 577,
+        "cache_read_input_tokens": 5,
+        "output_tokens": 297
+      },
+      "validation": "valid",
+      "error": null,
+      "fields_from_model": [
+        "degradation_kind",
+        "classification_rationale",
+        "root_causes",
+        "recommended_kind",
+        "recommended_title",
+        "recommended_description",
+        "recommended_hypothesis",
+        "contingency.kind",
+        "contingency.note",
+        "summary",
+        "diagnostic_confidence"
+      ],
+      "fields_same_as_deterministic": [],
+      "fallback": null,
+      "correlation_id": "cor-ALERT-7731",
+      "action_disposition": null,
+      "action_disposition_note": "not decided at the reasoning layer; see the gateway AuditEvent log for this correlation_id"
+    }
+  ]
+}
