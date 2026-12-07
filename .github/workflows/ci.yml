@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (lint, tests, eval, probes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # requirements.lock was produced on Python 3.13; pyproject allows 3.11+.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements.lock
+
+      - name: Install (pinned by the lock)
+        run: pip install -c requirements.lock -e ".[dev]"
+
+      - name: Lint (ruff check)
+        run: ruff check .
+
+      - name: Tests (pytest)
+        env:
+          VRA_DATABASE_URL: sqlite:///${{ runner.temp }}/pytest.db
+        run: pytest
+
+      # Exits 1 unless every scripted variant behaves as expected, so any false closure fails the job.
+      - name: Closure eval (42 scripted variants)
+        run: python -m app.cli eval
+
+      - name: Hostile probes against a running backend
+        env:
+          VRA_DATABASE_URL: sqlite:///${{ runner.temp }}/probes.db
+        run: |
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > "$RUNNER_TEMP/uvicorn.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            curl -sf http://127.0.0.1:8000/api/health > /dev/null && break
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:8000/api/health > /dev/null || { cat "$RUNNER_TEMP/uvicorn.log"; exit 1; }
+          python ../scripts/hostile_probes.py http://127.0.0.1:8000
+
+  frontend:
+    name: Frontend (types, lint, tests, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Next 16 needs Node 20.9+; CI runs the current LTS line the lockfile was produced with.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Type check (tsc)
+        run: npm run typecheck
+
+      - name: Lint (eslint)
+        run: npm run lint
+
+      - name: Unit tests (vitest)
+        run: npm test
+
+      # The build only bakes BACKEND_URL into the /api rewrite; no backend needs to be reachable.
+      - name: Production build (next build)
+        env:
+          BACKEND_URL: http://127.0.0.1:8000
+        run: npm run build

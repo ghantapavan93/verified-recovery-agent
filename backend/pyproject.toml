@@ -1,0 +1,55 @@
+[project]
+name = "verified-recovery-agent"
+version = "0.1.0"
+description = "Verified Recovery Agent: verifies that a production line recovered after an intervention (backend)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.30",
+    # 0.0.45 switched datetime columns to timezone-aware storage and rejects the naive UTC datetimes this
+    # codebase uses throughout. Stay below it until the models are migrated.
+    "sqlmodel>=0.0.21,<0.0.45",
+    "pydantic>=2.7",
+    "numpy>=1.26",
+    "httpx>=0.27",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "hypothesis>=6.100",
+]
+# PostgreSQL driver for the production-shaped Docker Compose path (SQLite needs nothing extra).
+postgres = [
+    "psycopg[binary]>=3.2",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+# Tests import shared helpers as ``tests.helpers``; this makes plain ``pytest`` find them, as
+# ``python -m pytest`` does by putting the current directory on the path.
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = [
+    "B008",   # FastAPI Depends() in defaults is idiomatic
+    "E501",   # long lines are allowed; there is no auto-formatter in this repo
+    "UP042",  # (str, Enum) is kept for SQLModel/pydantic enum compatibility
+    "UP045",  # Optional[X] is the house style for SQLModel field annotations
+]
