@@ -175,7 +175,9 @@ class ReliabilityAssessment:
 
 
 def _relapse_history(session: Session, incident: Incident) -> tuple[list[int], bool]:
-    """Relapse cycles for this incident's *machine model* — derived from data, not hard-coded.
+    """Relapse cycles for this incident's *machine model*: live same-model history plus a documented prior.
+
+    The prior is a hard-coded table (``KNOWN_RECURRENCE_PRIORS``); in the demo it is the only input.
 
     Combines (a) live fault recurrences observed on any machine of the same model with (b) a documented
     prior for the fault code (if one exists). Returns ``(sorted_cycles, used_prior)``."""
@@ -220,7 +222,8 @@ def _hazard_read(session: Session, incident: Incident, required_window: int) -> 
             interpretation = (
                 f"{'Relapses cluster around' if n > 1 else 'The one recorded relapse came at'} cycle "
                 f"{mean_cycle:g}, well inside the {required_window}-cycle "
-                "window — the early-life (infant-mortality) region of the bathtub curve (Weibull β<1). "
+                "window — the early-life (infant-mortality) region of the bathtub curve. This is a timing heuristic (mean relapse "
+                "cycle against the window), not a fitted Weibull shape. "
                 "That signature suggests the first intervention left a latent defect (e.g. a degrading "
                 "component), not a random or wear-out failure. It is the statistical reason 'work "
                 "completed' is not 'recovered' — and why the full window must be verified."
@@ -229,14 +232,14 @@ def _hazard_read(session: Session, incident: Incident, required_window: int) -> 
             pattern = "random_constant"     # useful-life
             beta_hint = "β ≈ 1"
             interpretation = (
-                f"Relapses occur near the end of the {required_window}-cycle window (Weibull β≈1, constant "
+                f"Relapses occur near the end of the {required_window}-cycle window (a timing heuristic resembling constant "
                 "hazard) — consistent with random failures during useful life rather than a missed root cause."
             )
         else:
             pattern = "wear_out"
             beta_hint = "β > 1"
             interpretation = (
-                "Relapses occur late and increase with running time (Weibull β>1, wear-out) — points to "
+                "Relapses occur late (a timing heuristic resembling wear-out, not a fitted shape) — points to "
                 "component end-of-life rather than a faulty repair."
             )
 

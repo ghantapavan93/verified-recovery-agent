@@ -98,12 +98,22 @@ Measured on 2026-12-07 from a fresh clone of this branch. Details and caveats in
 | Black-box probes against a running backend (`scripts/hostile_probes.py`) | 48 of 48 checks pass, plus 1 informational (8 of the first 10 failed before the hardening pass; 37 more came from outside reviews) |
 | Scripted eval (`python -m app.cli eval`) | 42 of 42 variants: 4 relapses and 1 genuine recovery, 16 evidence ordering (including a future-stamped pass, a fail lost to an infrastructure error, and a lost fail that another role, a replay or a refused pass tries to clear), 14 closure inputs (a reading that fails mid-window, one taken before the repair, a telemetry gap or sequence hole, generated cycles outside demo mode, an early quality release, a withdrawn approval, a temperature that climbs and ends below its start, an F27 spelled differently or already read by another incident, a recorded-telemetry recovery that must close), 7 closure holds (waivers and stuck or dithering sensors) |
 | Property test (`tests/test_closure_property.py`, Hypothesis) | Random interleavings of telemetry, every role's submissions, failing sign-offs, waivers, the contingency window and demo-mode uploads; verified only when a reference re-derived from the ADR and the contract agrees. Fails in its first failing example on the code tested two release candidates ago (git tree `442caf2`); passes now |
-| Live model call (local Ollama, `qwen3:8b`) | Fell back to deterministic, labelled in the trace; no quality claim |
+| Live model calls (local Ollama) | `qwen3:8b`: fell back to deterministic, labelled in the trace. `qwen2.5:3b-instruct` (2026-12-07): valid output, every Diagnosis field from the model, 7.5 s, 577 input / 297 output tokens as Ollama reported them; the per-call record is in [`docs/evidence/`](docs/evidence/). Two calls on small local models show the recording works, not diagnosis quality |
 | Cold start on the Render free tier (measured on an earlier deploy) | About 50 s; the UI shows a waking state, then offers the video |
 
 The eval is a regression check on one synthetic scenario, not a statistical guarantee. CI
 ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the first five rows on Linux for every push
 and pull request, plus `next build`.
+
+## Start here
+
+Five files carry the design; most other services are advisory side views of one incident.
+
+- `backend/app/services/evaluator.py`: the deterministic evaluator that decides whether a recovery contract holds.
+- `backend/app/workflow/recovery_service.py` and `state_machine.py`: the workflow and its allowed transitions.
+- `backend/app/gateway/gateway.py`: the action gateway for agent-proposed actions.
+- `backend/app/agent/graph.py` and `backend/app/reasoning/hosted.py`: the bounded agent and its optional model call, with the per-call record.
+- `backend/app/mcp_server.py`: a read-only MCP server (JSON-RPC over stdio) that lets an MCP host ask whether an incident is recovered; no MCP tool can write (`tests/test_mcp.py`).
 
 ## Documentation
 

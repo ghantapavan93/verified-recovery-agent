@@ -709,7 +709,8 @@ def call_tool(tool_name: str, body: ToolCall, session: Session = Depends(get_ses
     incident_id = body.incident_id or acts_on
     # A body that names no incident is a 404 before any lock is taken. When the arguments act on a
     # different incident, the gateway's 422 for the mismatch is the more useful answer, so leave it that.
-    if body.incident_id and (acts_on is None or acts_on == body.incident_id)             and session.get(Incident, body.incident_id) is None:
+    if (body.incident_id and (acts_on is None or acts_on == body.incident_id)
+            and session.get(Incident, body.incident_id) is None):
         raise HTTPException(404, f"incident {body.incident_id} not found")
     with incident_lock(incident_id) if incident_id else nullcontext():
         # Read the incident only once the lock is held, and drop anything cached before it: a call

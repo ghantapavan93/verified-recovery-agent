@@ -2,8 +2,9 @@
 
 Every meaningful event is appended to :class:`AuditEvent` with a monotonic per-correlation ``seq``,
 stamped with policy/workflow/model/prompt versions. Outbox events are written in the *same*
-transaction as the state change they describe, then published by a worker — so a crash can never
-drop or duplicate a published decision.
+transaction as the state change they describe, so a crash cannot lose one. Delivery is at-least-once:
+the relay publishes before it commits, so a crash or a concurrent relay can publish an event twice, and
+consumers must dedupe on the event id.
 """
 
 from __future__ import annotations
@@ -171,9 +172,11 @@ def drain_outbox(session: Session, *, limit: int = 200, sink=None) -> int:
     """Relay pending outbox events to the publish sink and mark them published.
 
     This is the read side of the transactional-outbox pattern: events are written in the same
-    transaction as the state change (so a crash can never lose them), then published exactly once by
-    this relay. A real deployment would run it on a loop / a worker against a broker; here the default
-    sink is a no-op log. Failures are classified — retried until ``MAX_OUTBOX_ATTEMPTS``, then parked
+    transaction as the state change (so a crash can never lose them), then published at least once by
+    this relay: the sink is called before the caller commits, and rows are not claimed, so a crash or a
+    second relay can publish an event twice. Consumers dedupe on the event id. Here the relay runs inline
+    after each successful write (``main.py``), with no backoff and no separate worker; the default sink
+    is a no-op log. Failures are classified — retried until ``MAX_OUTBOX_ATTEMPTS``, then parked
     as ``failed`` (a dead-letter state) so they never block the queue.
     """
     now = utcnow()

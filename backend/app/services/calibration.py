@@ -5,7 +5,8 @@ relapse), score each with the SAME signature core the live path uses (`recovery_
 and measure how well the signature's alignment predicts the truth:
 
 - **Brier score** (+ the Murphy reliability/resolution/uncertainty decomposition) — lower is better.
-- a **reliability diagram** (binned predicted-probability vs observed frequency) — should track the diagonal.
+- a **reliability diagram** (binned predicted-probability vs observed frequency). A calibrated score would
+  track the diagonal; at the default seed this one does not in the middle bins (see ``docs/EVALUATION.md``).
 - **ROC AUC** — threshold-free discrimination (0.5 = chance, 1.0 = perfect).
 - **early-warning rate** — fraction of latent relapses the signature flags before closure.
 
@@ -142,7 +143,8 @@ def run_calibration(*, trials: int = 400, seed: int = 7, bins: int = 10) -> dict
         "is_synthetic": True,
         "basis": ("Deterministic Monte-Carlo over seeded synthetic scenarios (genuine recovery vs latent "
                   "relapse). Brier (lower=better) measures calibration+accuracy; AUC is threshold-free "
-                  "discrimination; the reliability curve should track the diagonal. Synthetic "
+                  "discrimination. A calibrated score would track the diagonal; this one is well above it in the "
+                  "0.3–0.65 bins (see reliability_curve), so treat it as a ranking score. Synthetic "
                   "PROTOTYPE_ASSUMPTION — not real plant data; it measures the signature's internal skill, "
                   "not real-world recovery."),
     }

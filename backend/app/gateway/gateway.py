@@ -3,7 +3,9 @@
     reasoning output → schema → identity → plant scope → role → risk class → policy →
     human-approval → idempotency → circuit-breaker → audit → execute → result validation → transition
 
-Every operational side effect flows through :func:`execute`. Denials and executions are audited. A tool
+Agent-proposed side effects (contract drafts, evidence, approvals, waivers, reopening, closure,
+knowledge candidates, ``/api/tools/*``) flow through :func:`execute`; the other writes are role-checked
+in their routes instead (``docs/KNOWN_LIMITATIONS.md``). Denials and executions are audited. A tool
 failure marks its proposal ``failed`` and records a ``TOOL_EXECUTED`` (error) audit row — the failed
 attempt is kept as evidence, by design. It never advances workflow state: ``execute`` itself never calls
 ``transition`` (the orchestrator transitions only *after* a successful ``execute`` returns), so a raised

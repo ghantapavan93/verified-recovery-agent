@@ -162,6 +162,26 @@ seed scenario. The reply validated and every Diagnosis field came from the model
 Ollama reported 577 input and 297 output tokens. The recorded trace is in `docs/evidence/`. One call on a
 3B model shows the trace records a real call; it says nothing about diagnosis quality.
 
+### Calibration of the advisory score
+
+`GET /api/calibration` (`app/services/calibration.py`) scores 400 seeded synthetic scenarios with the
+Expected Recovery Signature. At the default seed (7): AUC 0.986, Brier 0.137 (reliability term 0.094).
+The score ranks genuine recoveries above relapses well, but it is not a calibrated probability:
+
+| Mean predicted | Observed genuine | Scenarios |
+|---|---|---|
+| 0.31 | 0.00 | 68 |
+| 0.46 | 0.00 | 91 |
+| 0.56 | 0.00 | 9 |
+| 0.65 | 0.00 | 10 |
+| 0.76 | 0.23 | 13 |
+| 0.85 | 0.71 | 51 |
+| 0.98 | 0.97 | 158 |
+
+Below about 0.75 the score overstates the chance of a genuine recovery. Read it, and the other advisory
+numbers on the mission page (`p_relapse`, closure risk), as scores, not probabilities. The data are
+synthetic and come from the same generator the score was designed against.
+
 ## Closure eval (scripted variants)
 
 `python -m app.cli eval` runs the real recovery service across 42 scripted variants of the seeded

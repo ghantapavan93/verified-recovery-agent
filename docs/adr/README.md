@@ -16,7 +16,7 @@ consequences. They are the *why* behind the structure; the *what* is in
 
 ## Further decisions (recorded in their own docs)
 - **Durable DB-backed state machine**, Temporal-compatible interface — [`../STATE_MACHINE.md`](../STATE_MACHINE.md).
-- **Transactional outbox + active relay** for reliable, exactly-once event publication —
+- **Transactional outbox + active relay** for at-least-once event publication (consumers dedupe) —
   [`../KNOWN_LIMITATIONS.md`](../KNOWN_LIMITATIONS.md), `app/workflow/audit.py`.
 - **ISA-95 / Unified-Namespace addressing + a connector catalog** for integration — `app/integration/`.
 - **Machine-agnostic Recovery Contract catalog** (declarative profiles) — `app/services/machine_profiles.py`.

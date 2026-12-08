@@ -154,7 +154,9 @@ Stated plainly. This is a prototype optimised for **depth of one workflow**, not
   CSRF protection in the local profile.
 
 ## Infrastructure
-- **Default stack is single-node:** SQLite + in-process NumPy cosine retrieval + in-process worker.
+- **Default stack is single-node:** SQLite + in-process NumPy cosine retrieval. There is no background worker: the
+  outbox relay runs inline after each successful write, publishes before it commits and claims no rows, so
+  delivery is at-least-once and consumers must dedupe on the event id.
   SQLite is not for production write load. Mutating incident endpoints take a per-incident lock
   (in-process), including the waiver grant and settle routes; a telemetry batch takes its machine's lock
   and the lock of every incident on that machine. So a waiver or a batch cannot land between the closing
@@ -229,6 +231,18 @@ Stated plainly. This is a prototype optimised for **depth of one workflow**, not
   upgrade, not done yet. None of it ships in the build.
 - Accessibility targets WCAG 2.2 AA (focus rings, labelled controls, reduced-motion support). No
   screen-reader or 400%-zoom manual sweep has been done.
+
+## Advisory statistics
+- **The advisory numbers are scores, not calibrated probabilities.** The calibration harness ranks well
+  (AUC 0.986) but the middle bins are far from the diagonal (predicted 0.31 and 0.46, observed 0.0; see
+  `EVALUATION.md`). `p_relapse` is a fixed weighted formula (`app/services/forecaster.py`).
+- **The sequential test's alternative rate was chosen for the demo.** `SPRT_P1 = 0.20`
+  (`app/services/reliability_stats.py`) is set so the accept threshold falls after the seeded cycle-17
+  relapse. It is a design point, not an estimate. The success-run and SPRT maths assume independent
+  cycles; a degrading part is not independent from cycle to cycle.
+- **The bathtub read is a timing heuristic.** It compares the mean relapse cycle with the window length.
+  That ratio cannot estimate a Weibull shape, and in the demo its only input is one documented prior
+  (`F27: (17,)`), so it is a hint, never a pattern.
 
 ## Workflow
 - Escalation and `CANCELLED` paths exist in the state machine but are lightly exercised by the demo.

@@ -105,7 +105,7 @@ export function ReliabilityPanel({ incidentId }: { incidentId: string }) {
           <div className="label mb-2 flex items-center gap-1.5"><Activity className="h-3.5 w-3.5 text-ink-mut" aria-hidden /> Hazard read (bathtub curve)</div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={hazardTone}>{hazard.pattern.replace(/_/g, " ")}</Badge>
-            {hazard.weibull_shape_hint && <Chip>Weibull {hazard.weibull_shape_hint}</Chip>}
+            {hazard.weibull_shape_hint && <Chip>Shape hint {hazard.weibull_shape_hint} (timing heuristic)</Chip>}
             {hazard.mean_cycles_to_relapse != null && <Chip>mean relapse ≈ cycle {hazard.mean_cycles_to_relapse}</Chip>}
             <Chip>n = {hazard.sample_size} ({hazard.data_confidence})</Chip>
           </div>
