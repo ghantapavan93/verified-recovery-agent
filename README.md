@@ -49,7 +49,9 @@ reopens and a contingency starts.
   measurements; a quality engineer releases quality. Each is checked server-side.
 - **Runs without a model.** With no model configured, the agent is a deterministic template: the same
   inputs always give the same diagnosis and contract draft. An Anthropic-compatible endpoint can enrich
-  the narrative; if it fails, the trace says so.
+  the narrative; if it fails, the trace says so. That path has been exercised only against Ollama's
+  Anthropic-compatible `/v1/messages` endpoint with local models ([docs/evidence/](docs/evidence/)), never
+  against Anthropic's hosted API.
 
 Stack: FastAPI, SQLModel (SQLite locally, Postgres when deployed), Next.js 16, TanStack Query.
 Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
