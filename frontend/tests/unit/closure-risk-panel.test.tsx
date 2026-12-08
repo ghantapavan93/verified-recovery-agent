@@ -23,12 +23,13 @@ describe("ClosureRiskPanel", () => {
     expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
 
-  it("shows the percentage once cycles are observed", () => {
+  it("shows the score once cycles are observed, labelled as a heuristic score", () => {
     view = {
       available: true, incident_id: "INC-2841", risk: 0.31, risk_pct: 31, band: "elevated",
       observed_cycles: 4, recommendation: "Elevated relapse risk.", factors: [],
     };
     render(<ClosureRiskPanel incidentId="INC-2841" />);
-    expect(screen.getByText("31%")).toBeInTheDocument();
+    expect(screen.getByText("31")).toBeInTheDocument();
+    expect(screen.getByText("risk score of 100, not a probability")).toBeInTheDocument();
   });
 });

@@ -43,7 +43,7 @@ export function DecisionRoom({ incidentId }: { incidentId: string }) {
         <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px]">
           <Badge tone={data.can_close ? "verified" : "steel"}>{data.can_close ? "release authorized" : "release blocked"}</Badge>
           {data.blocking_count != null && data.blocking_count > 0 && <Badge tone="failure">{data.blocking_count} blocking</Badge>}
-          {data.effective_confidence != null && <span className="mono text-ink-mut">effective confidence {Math.round((data.effective_confidence ?? 0) * 100)}%</span>}
+          {data.effective_confidence != null && <span className="mono text-ink-mut">confidence score {Math.round((data.effective_confidence ?? 0) * 100)}/100 · heuristic</span>}
         </div>
       </div>
 

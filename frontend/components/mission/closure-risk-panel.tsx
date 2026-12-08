@@ -41,7 +41,7 @@ export function ClosureRiskPanel({ incidentId }: { incidentId: string }) {
         <div className="flex items-center gap-2">
           <Gauge className="h-4 w-4 text-agent" aria-hidden />
           <h3 className="text-sm font-semibold text-ink-hi">Closure risk</h3>
-          <span className="text-[12px] text-ink-mut">false‑closure · advisory</span>
+          <span className="text-[12px] text-ink-mut">false‑closure · advisory heuristic score</span>
         </div>
         <p className="mt-2 font-medium text-ink">Not enough data yet</p>
         {data.reason && <p className="mt-1 text-[12px] text-ink-mut">{data.reason}</p>}
@@ -58,7 +58,7 @@ export function ClosureRiskPanel({ incidentId }: { incidentId: string }) {
         <div className="flex items-center gap-2">
           <Gauge className="h-4 w-4 text-agent" aria-hidden />
           <h3 className="text-sm font-semibold text-ink-hi">Closure risk</h3>
-          <span className="text-[12px] text-ink-mut">false‑closure · advisory</span>
+          <span className="text-[12px] text-ink-mut">false‑closure · advisory heuristic score</span>
         </div>
         <Badge tone={band.tone}>
           {band.tone === "verified" ? <CheckCircle2 className="h-3 w-3" aria-hidden /> :
@@ -72,7 +72,7 @@ export function ClosureRiskPanel({ incidentId }: { incidentId: string }) {
         {/* radial gauge */}
         <figure className="grid place-items-center">
           <svg viewBox="0 0 240 138" className="w-full max-w-[260px]" role="img"
-               aria-label={`False-closure risk ${data.risk_pct}%, ${band.label}`}>
+               aria-label={`False-closure risk score ${data.risk_pct} of 100 (heuristic, not a probability), ${band.label}`}>
             <path d="M 20 120 A 100 100 0 0 1 220 120" fill="none" stroke="var(--surface-3)" strokeWidth="14" strokeLinecap="round" />
             <path
               d="M 20 120 A 100 100 0 0 1 220 120" fill="none" stroke={band.cssVar} strokeWidth="14" strokeLinecap="round"
@@ -92,9 +92,9 @@ export function ClosureRiskPanel({ incidentId }: { incidentId: string }) {
               );
             })}
             <text x="120" y="104" textAnchor="middle" className="mono" fill="var(--ink-hi)" fontSize="34" fontWeight="600">
-              {data.risk_pct}%
+              {data.risk_pct}
             </text>
-            <text x="120" y="122" textAnchor="middle" fill="var(--ink-mut)" fontSize="11">false‑closure risk</text>
+            <text x="120" y="122" textAnchor="middle" fill="var(--ink-mut)" fontSize="11">risk score of 100, not a probability</text>
           </svg>
         </figure>
 
