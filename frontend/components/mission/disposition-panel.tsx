@@ -66,7 +66,7 @@ export function DispositionPanel({ incidentId }: { incidentId: string }) {
             </span>
           )}
           {typeof data.effective_confidence === "number" && (
-            <span className="mono text-[12px] text-ink-mut">effective conf {data.effective_confidence.toFixed(2)}</span>
+            <span className="mono text-[12px] text-ink-mut">confidence score {data.effective_confidence.toFixed(2)} (heuristic)</span>
           )}
         </div>
       </div>

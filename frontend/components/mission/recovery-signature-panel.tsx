@@ -90,7 +90,7 @@ export function RecoverySignaturePanel({ incidentId }: { incidentId: string }) {
             <span className="label">Comparable conditions</span>
             <Chip>{data.conditions_matched.replace(/_/g, " ").toLowerCase()}</Chip>
             {typeof data.effective_confidence === "number" && (
-              <span className="mono">effective conf {data.effective_confidence.toFixed(2)}</span>
+              <span className="mono">confidence score {data.effective_confidence.toFixed(2)} (heuristic)</span>
             )}
             {data.confounding_dimensions && data.confounding_dimensions.length > 0 && (
               <span>confounders: {data.confounding_dimensions.join(", ")}</span>

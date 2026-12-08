@@ -136,9 +136,9 @@ function CalibrationCard({ incidentId }: { incidentId: string }) {
   const cellTone = (o: string) => (o === "false_close" ? "text-failure" : o === "caught_relapse" ? "text-verified" : "text-ink-mut");
   return (
     <section className="rounded-xl border border-line bg-surface-1 p-4">
-      <div className="label mb-2 flex items-center gap-1.5"><SlidersHorizontal className="h-3.5 w-3.5 text-ink-mut" aria-hidden /> Contract calibration (counterfactual replay)</div>
+      <div className="label mb-2 flex items-center gap-1.5"><SlidersHorizontal className="h-3.5 w-3.5 text-ink-mut" aria-hidden /> Window length check (counterfactual replay)</div>
       <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={data.safe ? "verified" : "failure"}>{data.safe ? "well calibrated" : "too short"}</Badge>
+        <Badge tone={data.safe ? "verified" : "failure"}>{data.safe ? "window long enough" : "window too short"}</Badge>
         {data.relapse_cycle != null && <Chip>relapse @ cycle {data.relapse_cycle}</Chip>}
         {data.min_safe_window != null && <Chip>min safe {data.min_safe_window}</Chip>}
         <Chip>contract {data.actual_required_stable_cycles}</Chip>
